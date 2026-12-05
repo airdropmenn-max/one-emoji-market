@@ -42,7 +42,14 @@ def main() -> None:
     os.makedirs(out_dir, exist_ok=True)
     with open(target, "w", encoding="utf-8", newline="") as f:
         f.write(EMOJI)
-    print(f"wrote {target}: 1 emoji")
+
+    # Read-back verification: the gate rejects anything but exactly one
+    # emoji, so fail loudly here instead of shipping a bad entry.
+    with open(target, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != EMOJI:
+        raise ValueError(f"entry.txt holds {written!r}, expected exactly one emoji")
+    print(f"wrote {target}: 1 emoji (verified)")
 
 
 if __name__ == "__main__":
